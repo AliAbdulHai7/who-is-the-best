@@ -1,0 +1,164 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>Who is the best?</title>
+  <style>
+    body{
+      margin:0;
+      height:100vh;
+      display:flex;
+      justify-content:center;
+      align-items:center;
+      background:linear-gradient(135deg,#0f172a,#7c3aed);
+      font-family: Arial, sans-serif;
+      overflow:hidden;
+      color:#fff;
+    }
+    .card{
+      width:min(760px,92vw);
+      background:rgba(255,255,255,.08);
+      border:1px solid rgba(255,255,255,.14);
+      border-radius:22px;
+      padding:34px 24px;
+      text-align:center;
+      box-shadow:0 25px 70px rgba(0,0,0,.35);
+      backdrop-filter: blur(10px);
+    }
+    h1{
+      margin:0 0 18px;
+      font-size:clamp(28px,4vw,44px);
+      letter-spacing:.2px;
+    }
+    .btns{
+      display:flex;
+      flex-wrap:wrap;
+      gap:12px;
+      justify-content:center;
+      margin-top:10px;
+      position:relative;
+      z-index:2;
+    }
+    button{
+      padding:14px 20px;
+      border:none;
+      border-radius:999px;
+      font-size:16px;
+      font-weight:800;
+      cursor:pointer;
+      background:rgba(255,255,255,.14);
+      color:#fff;
+      backdrop-filter: blur(6px);
+      transition: transform .12s ease;
+      user-select:none;
+      white-space:nowrap;
+    }
+    button:active{ transform: scale(.98); }
+
+    #ali{
+      background: linear-gradient(135deg,#ffd700,#ff7eb3);
+      color:#111;
+    }
+
+    .msg{
+      display:none;
+      margin-top:18px;
+      font-size:20px;
+      line-height:1.35;
+    }
+  </style>
+</head>
+<body>
+  <div class="card">
+    <h1>Who is the best? 😌</h1>
+
+    <div class="btns" id="btns">
+      <button id="ali">Ali</button>
+      <button class="runner">saud</button>
+      <button class="runner">unair</button>
+      <button class="runner">daku</button>
+      <button class="runner">shaheer</button>
+      <button class="runner">Muzzy nagan</button>
+    </div>
+
+    <div class="msg" id="msg">corolla aur mira ka raaj rahega 👑</div>
+  </div>
+
+  <script>
+    const aliBtn = document.getElementById("ali");
+    const msg = document.getElementById("msg");
+    const runners = Array.from(document.querySelectorAll(".runner"));
+
+    // Move-away behavior for the "runner" buttons
+    function moveAway(el, mouseX, mouseY){
+      const r = el.getBoundingClientRect();
+      const bx = r.left + r.width/2;
+      const by = r.top  + r.height/2;
+
+      let dx = bx - mouseX;
+      let dy = by - mouseY;
+      const len = Math.hypot(dx, dy) || 1;
+      dx /= len; dy /= len;
+
+      const fleeDistance = 180;
+      const jitter = 60;
+
+      const targetX = bx + dx * fleeDistance + (Math.random()*jitter - jitter/2);
+      const targetY = by + dy * fleeDistance + (Math.random()*jitter - jitter/2);
+
+      el.style.position = "fixed";
+      el.style.left = Math.max(10, Math.min(window.innerWidth - r.width - 10, targetX - r.width/2)) + "px";
+      el.style.top  = Math.max(10, Math.min(window.innerHeight - r.height - 10, targetY - r.height/2)) + "px";
+      el.style.zIndex = 999;
+    }
+
+    // Run away when cursor is near
+    window.addEventListener("mousemove", (e) => {
+      runners.forEach(btn => {
+        const r = btn.getBoundingClientRect();
+        const cx = r.left + r.width/2;
+        const cy = r.top  + r.height/2;
+        const dist = Math.hypot(e.clientX - cx, e.clientY - cy);
+        if(dist < 120){
+          moveAway(btn, e.clientX, e.clientY);
+        }
+      });
+    });
+
+    // Also run away if clicked
+    runners.forEach(btn => {
+      btn.addEventListener("click", (e) => moveAway(btn, e.clientX, e.clientY));
+    });
+
+    // Confetti on Ali
+    aliBtn.addEventListener("click", () => {
+      msg.style.display = "block";
+      aliBtn.textContent = "Ali ✅";
+      confetti();
+    });
+
+    function confetti(){
+      for(let i=0;i<140;i++){
+        const p = document.createElement("div");
+        p.style.position="fixed";
+        p.style.width="8px";
+        p.style.height="8px";
+        p.style.background=`hsl(${Math.random()*360},100%,60%)`;
+        p.style.left=Math.random()*100+"vw";
+        p.style.top="-10px";
+        p.style.opacity=1;
+        p.style.transition="transform 2.2s linear, opacity 2.2s";
+        document.body.appendChild(p);
+
+        setTimeout(()=>{
+          p.style.transform=`translateY(${window.innerHeight + 30}px) rotate(${Math.random()*720}deg)`;
+          p.style.opacity=0;
+        },10);
+
+        setTimeout(()=>p.remove(),2300);
+      }
+    }
+  </script>
+</body>
+</html>
